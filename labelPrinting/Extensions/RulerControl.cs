@@ -21,6 +21,7 @@ namespace labelPrinting.Extensions
         private RulerSettings settings;
         private float scrollOffset = 0;
         private int canvasOffset = 0;
+        private int canvasLength = 0;
 
         public RulerOrientation Orientation
         {
@@ -44,6 +45,12 @@ namespace labelPrinting.Extensions
         {
             get => canvasOffset;
             set { canvasOffset = value; Invalidate(); }
+        }
+
+        public int CanvasLength
+        {
+            get => canvasLength;
+            set { canvasLength = value; Invalidate(); }
         }
 
         public RulerControl(RulerOrientation orientation)
@@ -122,24 +129,24 @@ namespace labelPrinting.Extensions
             int rulerHeight = settings.RulerThickness;
             float startOffset = canvasOffset - scrollOffset;
 
-            // Determine tick intervals based on unit
             float majorTickInterval = GetMajorTickInterval();
             float minorTickInterval = majorTickInterval / GetMinorTickDivisions();
 
             float majorTickPixels = majorTickInterval * pixelsPerUnit;
             float minorTickPixels = minorTickInterval * pixelsPerUnit;
 
-            // Calculate starting position
             float startUnit = (float)Math.Floor((scrollOffset - canvasOffset) / majorTickPixels) * majorTickInterval;
             float startPixel = startOffset + (startUnit * pixelsPerUnit);
 
-            // --- tuning jarak ---
             int minorTickTop = rulerHeight - 5;
-            int majorTickTop = rulerHeight - 11; // sebelumnya -12
-            int labelY = rulerHeight - 30;       // sebelumnya 20 (terlalu ke bawah, jadi dipindah ke atas)
+            int majorTickTop = rulerHeight - 11;
+            int labelY = rulerHeight - 30;
 
-            // Draw minor ticks
-            for (float pos = startPixel; pos < rulerLength; pos += minorTickPixels)
+            // Tentukan batas maksimal menggambar Tick (Ujung kertas)
+            float maxPos = (canvasLength > 0) ? (startOffset + canvasLength) : rulerLength;
+
+            // Draw minor ticks (Batasi dengan maxPos)
+            for (float pos = startPixel; pos <= maxPos + 0.1f; pos += minorTickPixels)
             {
                 if (pos >= settings.RulerThickness)
                 {
@@ -147,16 +154,14 @@ namespace labelPrinting.Extensions
                 }
             }
 
-            // Draw major ticks and labels
+            // Draw major ticks and labels (Batasi dengan maxPos)
             float unitValue = startUnit;
-            for (float pos = startPixel; pos < rulerLength; pos += majorTickPixels)
+            for (float pos = startPixel; pos <= maxPos + 0.1f; pos += majorTickPixels)
             {
                 if (pos >= settings.RulerThickness)
                 {
-                    // Major tick
                     g.DrawLine(tickPen, pos, majorTickTop, pos, rulerHeight);
 
-                    // Label (lebih dekat ke tick)
                     string label = FormatUnitLabel(unitValue);
                     var size = g.MeasureString(label, font);
                     g.DrawString(label, font, textBrush, pos - size.Width / 2, labelY);
@@ -164,7 +169,6 @@ namespace labelPrinting.Extensions
                 unitValue += majorTickInterval;
             }
 
-            // Draw bottom border
             g.DrawLine(tickPen, 0, rulerHeight - 1, rulerLength, rulerHeight - 1);
         }
 
@@ -174,19 +178,20 @@ namespace labelPrinting.Extensions
             int rulerWidth = settings.RulerThickness;
             float startOffset = canvasOffset - scrollOffset;
 
-            // Determine tick intervals based on unit
             float majorTickInterval = GetMajorTickInterval();
             float minorTickInterval = majorTickInterval / GetMinorTickDivisions();
 
             float majorTickPixels = majorTickInterval * pixelsPerUnit;
             float minorTickPixels = minorTickInterval * pixelsPerUnit;
 
-            // Calculate starting position
             float startUnit = (float)Math.Floor((scrollOffset - canvasOffset) / majorTickPixels) * majorTickInterval;
             float startPixel = startOffset + (startUnit * pixelsPerUnit);
 
+            // Tentukan batas maksimal menggambar Tick (Ujung kertas)
+            float maxPos = (canvasLength > 0) ? (startOffset + canvasLength) : rulerLength;
+
             // Draw minor ticks
-            for (float pos = startPixel; pos < rulerLength; pos += minorTickPixels)
+            for (float pos = startPixel; pos <= maxPos + 0.1f; pos += minorTickPixels)
             {
                 if (pos >= settings.RulerThickness)
                 {
@@ -196,11 +201,10 @@ namespace labelPrinting.Extensions
 
             // Draw major ticks and labels
             float unitValue = startUnit;
-            for (float pos = startPixel; pos < rulerLength; pos += majorTickPixels)
+            for (float pos = startPixel; pos <= maxPos + 0.1f; pos += majorTickPixels)
             {
                 if (pos >= settings.RulerThickness)
                 {
-                    // Major tick
                     g.DrawLine(tickPen, rulerWidth - 12, pos, rulerWidth, pos);
 
                     // Label - rotated for vertical ruler
@@ -215,7 +219,6 @@ namespace labelPrinting.Extensions
                 unitValue += majorTickInterval;
             }
 
-            // Draw right border
             g.DrawLine(tickPen, rulerWidth - 1, 0, rulerWidth - 1, rulerLength);
         }
 
@@ -269,5 +272,6 @@ namespace labelPrinting.Extensions
                     return value.ToString();
             }
         }
+
     }
 }

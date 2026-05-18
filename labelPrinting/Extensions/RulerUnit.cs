@@ -34,7 +34,7 @@ namespace labelPrinting.Extensions
             switch (Unit)
             {
                 case RulerUnit.Millimeters:
-                    basePixelsPerUnit = DPI / 15.4f; // 1 inch = 25.4mm
+                    basePixelsPerUnit = DPI / 25.4f; // FIXED: diubah dari 15.4f ke 25.4f
                     break;
                 case RulerUnit.Centimeters:
                     basePixelsPerUnit = DPI / 2.54f; // 1 inch = 2.54cm

@@ -2,10 +2,12 @@ using labelPrinting.Forms;
 using labelPrinting.Model;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace labelPrinting
 {
+  
     /// <summary>
     /// Bertanggung jawab atas:
     /// - Undo / Redo
@@ -13,6 +15,8 @@ namespace labelPrinting
     /// </summary>
     public partial class Form_Extended
     {
+        // Simpan instance ke level class jika mau mencegah multi-dialog
+        private Form rotateDialogHost;
         // ── Undo / Redo ───────────────────────────────────────────────────────
         private void Undo()
         {
@@ -124,16 +128,18 @@ namespace labelPrinting
 
         private void ApplyZoom()
         {
-            
             if (designCanvas == null) return;
 
-            designCanvas.Size = new System.Drawing.Size(
+            designCanvas.Size = new Size(
                 (int)(labelWidth * zoomLevel),
                 (int)(labelHeight * zoomLevel));
 
             // Ruler ikut skala zoom
             if (rulerSettings != null)
                 rulerSettings.ZoomFactor = zoomLevel;
+
+            // Hitung ulang posisi agar otomatis ke tengah (center) meskipun zoom
+            CenterCanvasInScrollPanel();
 
             horizontalRuler?.Invalidate();
             verticalRuler?.Invalidate();
@@ -147,33 +153,6 @@ namespace labelPrinting
             if (statusStrip != null && statusStrip.Items.Count > 0)
                 statusStrip.Items[0].Text = "Zoom: " + (int)(zoomLevel * 100) + "%";
         }
-
-        //private void SetStatus(string v)
-        //{
-        //    if (statusStrip != null && statusStrip.Items.Count > 0)
-        //        statusStrip.Items[0].Text = v;
-        //}
-
-        //private Rectangle GetSelectionBounds()
-        //{
-        //    if (selectedElements == null || selectedElements.Count == 0)
-        //        return Rectangle.Empty;
-
-        //    int left = int.MaxValue, top = int.MaxValue;
-        //    int right = int.MinValue, bottom = int.MinValue;
-
-        //    foreach (var el in selectedElements)
-        //    {
-        //        var r = GetElementRect(el);
-        //        if (r.Left < left) left = r.Left;
-        //        if (r.Top < top) top = r.Top;
-        //        if (r.Right > right) right = r.Right;
-        //        if (r.Bottom > bottom) bottom = r.Bottom;
-        //    }
-
-        //    return Rectangle.FromLTRB(left, top, right, bottom);
-        //}
-
         private List<LabelElement> GetActiveSelection()
         {
             if (selectedElements != null && selectedElements.Count > 0)
@@ -215,27 +194,66 @@ namespace labelPrinting
 
         private void ShowRotateDialog()
         {
-            using (var host = new Form())
+            if (rotateDialogHost != null && !rotateDialogHost.IsDisposed)
             {
-                host.Text = "Rotate";
-                host.FormBorderStyle = FormBorderStyle.FixedDialog;
-                host.StartPosition = FormStartPosition.CenterParent;
-                host.MaximizeBox = false;
-                host.MinimizeBox = false;
-                host.ClientSize = new Size(208, 210);
-                host.ShowInTaskbar = false;
-
-                var rotateControl = new Form_Rotate { Dock = DockStyle.Fill };
-                float selectedDegree = 0f;
-
-                rotateControl.RotateSaved += d => selectedDegree = d;
-                host.Controls.Add(rotateControl);
-
-                if (host.ShowDialog(this) == DialogResult.OK)
-                {
-                    RotateSelection(selectedDegree);
-                }
+                rotateDialogHost.BringToFront();
+                return;
             }
+            rotateDialogHost = new Form
+            {
+                Text = "Rotate Elements",
+                FormBorderStyle = FormBorderStyle.FixedToolWindow,
+                StartPosition = FormStartPosition.CenterParent,
+                MaximizeBox = false,
+                MinimizeBox = false,
+                ClientSize = new Size(208, 210),
+                ShowInTaskbar = false
+            };
+
+            var rotateControl = new Form_Rotate { Dock = DockStyle.Fill };
+            rotateDialogHost.Controls.Add(rotateControl);
+
+            // Karena kita ubah tombol OK agar tidak Close, ini dipanggil tiap klik OK di form rotate
+            rotateControl.RotateSaved += d =>
+            {
+                RotateSelection(d);
+            };
+
+            // Tombol cancel tetap memanggil DialogResult.Cancel, jadi akan tertutup otomatis
+            rotateDialogHost.Show(this);
+
+        }
+        private void BringSelectionToFront()
+        {
+            var selection = GetActiveSelection();
+            if (selection.Count == 0) return;
+
+            var newOrder = BuildReorderedList(selection, true);
+            commandManager.ExecuteCommand(new ReorderElementsCommand(elements, newOrder));
+            designCanvas.Invalidate();
+            UpdatePropertiesPanel();
+        }
+
+        private void SendSelectionToBack()
+        {
+            var selection = GetActiveSelection();
+            if (selection.Count == 0) return;
+
+            var newOrder = BuildReorderedList(selection, false);
+            commandManager.ExecuteCommand(new ReorderElementsCommand(elements, newOrder));
+            designCanvas.Invalidate();
+            UpdatePropertiesPanel();
+        }
+
+        private List<LabelElement> BuildReorderedList(IEnumerable<LabelElement> selection, bool toFront)
+        {
+            var selectedSet = new HashSet<LabelElement>(selection);
+            var selectedOrdered = elements.Where(e => selectedSet.Contains(e)).ToList();
+            var unselectedOrdered = elements.Where(e => !selectedSet.Contains(e)).ToList();
+
+            return toFront
+                ? unselectedOrdered.Concat(selectedOrdered).ToList()
+                : selectedOrdered.Concat(unselectedOrdered).ToList();
         }
     }
 }

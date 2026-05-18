@@ -135,7 +135,56 @@ namespace labelPrinting
             AddPropertyTextBox("Width:",  selectedElement.Width.ToString(),  ref y, v => { if (int.TryParse(v, out int n) && n > 0) { selectedElement.Width = n; designCanvas.Invalidate(); } });
             AddPropertyTextBox("Height:", selectedElement.Height.ToString(), ref y, v => { if (int.TryParse(v, out int n) && n > 0) { selectedElement.Height = n; designCanvas.Invalidate(); } });
         }
+        private void AddPropertyColorPicker(string label, Color value, ref int y, Action<Color> onChange)
+        {
+            properties.Controls.Add(new Label { Text = label, Location = new Point(10, y), Width = 80 });
 
+            
+
+            var preview = new Panel
+            {
+                Location = new Point(95, y - 2),
+                Size = new Size(20, 20),
+                BackColor = value,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+            var btn = new Button
+            {
+                Location = new  Point(130, y - 1),
+                Width = 60,
+                Height = 23,
+                FlatStyle = FlatStyle.Flat,
+                Text = "Select"
+            };
+            //var rgbLabel = new Label
+            //{
+            //    Location = new Point(95, y + 22),
+            //    Width = 140,
+            //    Font = new Font("Segoe UI", 7f),
+            //    Text = $"RGB: {value.R},{value.G},{value.B}"
+            //};
+
+            void UpdatePreview(Color color)
+            {
+                preview.BackColor = color;
+                //rgbLabel.Text = $"RGB: {color.R},{color.G},{color.B}";
+            }
+
+            btn.Click += (s, e) =>
+            {
+                using (var dialog = new ColorDialog { Color = preview.BackColor, FullOpen = true })
+                {
+                    if (dialog.ShowDialog() != DialogResult.OK) return;
+                    UpdatePreview(dialog.Color);
+                    onChange(dialog.Color);
+                }
+            };
+
+            properties.Controls.Add(btn);
+            properties.Controls.Add(preview);
+            //properties.Controls.Add(rgbLabel);
+            y += 50;
+        }
         private void BuildElementSpecificSection(ref int y)
         {
             switch (selectedElement)
@@ -149,6 +198,7 @@ namespace labelPrinting
                     });
                     AddPropertyCheckBox("Bold", te.FontBold, ref y, v => { te.FontBold = v; designCanvas.Invalidate(); });
                     AddPropertyCheckBox("Italic", te.FontItalic, ref y, v => { te.FontItalic = v; designCanvas.Invalidate(); });
+                    AddPropertyColorPicker("Color:", te.TextColor, ref y, v => { te.TextColor = v; designCanvas.Invalidate(); });
 
                     AddDataSourceBindingCombo("Data Field:", te.BoundFieldName, ref y, field =>
                     {
@@ -156,6 +206,32 @@ namespace labelPrinting
                         ApplyDataSourcesToElements();
                         designCanvas.Invalidate();
                     });
+                    break;
+
+                case LineElement le:
+                    AddPropertyLabel("Line Properties", ref y);
+                    AddPropertyColorPicker("Line Color:", le.LineColor, ref y, v => { le.LineColor = v; designCanvas.Invalidate(); });
+                    break;
+
+                case RectangleElement re:
+                    AddPropertyLabel("Rectangle Properties", ref y);
+                    AddPropertyCheckBox("Fill", re.IsFilled, ref y, v => { re.IsFilled = v; designCanvas.Invalidate(); });
+                    AddPropertyColorPicker("Line Color:", re.LineColor, ref y, v => { re.LineColor = v; designCanvas.Invalidate(); });
+                    AddPropertyColorPicker("Fill Color:", re.FillColor, ref y, v => { re.FillColor = v; designCanvas.Invalidate(); });
+                    break;
+
+                case RoundedRectangleElement rre:
+                    AddPropertyLabel("Rounded Rectangle Properties", ref y);
+                    AddPropertyCheckBox("Fill", rre.IsFilled, ref y, v => { rre.IsFilled = v; designCanvas.Invalidate(); });
+                    AddPropertyColorPicker("Line Color:", rre.LineColor, ref y, v => { rre.LineColor = v; designCanvas.Invalidate(); });
+                    AddPropertyColorPicker("Fill Color:", rre.FillColor, ref y, v => { rre.FillColor = v; designCanvas.Invalidate(); });
+                    break;
+
+                case CircleElement ce:
+                    AddPropertyLabel("Circle Properties", ref y);
+                    AddPropertyCheckBox("Fill", ce.IsFilled, ref y, v => { ce.IsFilled = v; designCanvas.Invalidate(); });
+                    AddPropertyColorPicker("Line Color:", ce.LineColor, ref y, v => { ce.LineColor = v; designCanvas.Invalidate(); });
+                    AddPropertyColorPicker("Fill Color:", ce.FillColor, ref y, v => { ce.FillColor = v; designCanvas.Invalidate(); });
                     break;
 
                 case BarcodeElement be:
