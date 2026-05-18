@@ -37,8 +37,11 @@ namespace labelPrinting
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
                 currentLabelSettings = dlg.Settings;
+                const double extraScale = 1.10;
                 labelWidth = currentLabelSettings.GetWidthInPixels();
                 labelHeight = currentLabelSettings.GetHeightInPixels();
+                //labelWidth = (int)Math.Round(currentLabelSettings.GetWidthInPixels() * extraScale);
+                //labelHeight = (int)Math.Round(currentLabelSettings.GetHeightInPixels() * extraScale);
 
                 elements.Clear();
                 formDataSources.Clear(); // reset datasource untuk dokumen baru
@@ -50,7 +53,7 @@ namespace labelPrinting
                 commandManager.Clear();
 
                 zoomLevel = 1.0f;
-                if (rulerSettings != null) rulerSettings.ZoomFactor = 1.0f;
+                if (rulerSettings != null) rulerSettings.ZoomFactor = zoomLevel;
 
                 designCanvas.Size = new Size(labelWidth, labelHeight);
 
@@ -78,19 +81,44 @@ namespace labelPrinting
                 SetStatus($"New label: {currentLabelSettings.GetSizeLabel()}");
             }
         }
+        //private void CenterCanvasInScrollPanel()
+        //{
+        //    if (scrollPanel == null || designCanvas == null) return;
 
+        //    // Pakai padding fix saja biar kertas ada di pojok kiri atas (mirip Word/Corel)
+        //    // atau biarkan di tengah tapi dengan batas maksimal.
+        //    // Di sini kita ubah jadi padding tetap yang lebih kecil, misalnya 20 pixel.
+        //    int cx = 20;
+        //    int cy = 20;
+
+        //    // Kalau tetap mau ke tengah tapi dibatasi maskimal offset 50 px:
+        //    // int cx = Math.Min(50, Math.Max(20, (scrollPanel.ClientSize.Width - labelWidth) / 2));
+        //    // int cy = Math.Min(50, Math.Max(20, (scrollPanel.ClientSize.Height - labelHeight) / 2));
+
+        //    canvasBaseLocation = new Point(cx, cy);
+
+        //    // Kunci utamanya di sini!
+        //    // Offset mengartikan seberapa jauh jarak dari pojok ruler ke margin "0" kertas putih.
+        //    if (horizontalRuler != null) horizontalRuler.CanvasOffset = cx;
+        //    if (verticalRuler != null) verticalRuler.CanvasOffset = cy;
+
+        //    RefreshCustomScrollbars();
+
+        //    if (hScrollBarCanvas != null) hScrollBarCanvas.Value = 0;
+        //    if (vScrollBarCanvas != null) vScrollBarCanvas.Value = 0;
+
+        //    ApplyViewportScroll();
+        //}
         private void CenterCanvasInScrollPanel()
         {
             if (scrollPanel == null || designCanvas == null) return;
 
-            const int padding = 40;
-            
-            int minOrigin = (rulerSettings != null ? rulerSettings.RulerThickness : 55) + 10;
+            const int minPadding = 20;
 
-            int cx = Math.Max(padding, (scrollPanel.ClientSize.Width - labelWidth) / 2);
-            int cy = Math.Max(padding, (scrollPanel.ClientSize.Height - labelHeight) / 2);
+            // Pastikan tidak negatif supaya bisa di-scroll ketika viewport lebih kecil
+            int cx = Math.Max(minPadding, (scrollPanel.ClientSize.Width - designCanvas.Width) / 2);
+            int cy = Math.Max(minPadding, (scrollPanel.ClientSize.Height - designCanvas.Height) / 2);
 
-            // update base origin
             canvasBaseLocation = new Point(cx, cy);
 
             if (horizontalRuler != null) horizontalRuler.CanvasOffset = cx;
@@ -102,8 +130,32 @@ namespace labelPrinting
             if (vScrollBarCanvas != null) vScrollBarCanvas.Value = 0;
 
             ApplyViewportScroll();
-            //UpdateRulerOrigin();
         }
+        //private void CenterCanvasInScrollPanel()
+        //{
+        //    if (scrollPanel == null || designCanvas == null) return;
+
+        //    const int padding = 40;
+            
+        //    // Titik x, y warna putih dari canvas abu-abu.
+        //    int cx = Math.Max(padding, (scrollPanel.ClientSize.Width - labelWidth) / 2);
+        //    int cy = Math.Max(padding, (scrollPanel.ClientSize.Height - labelHeight) / 2);
+
+        //    canvasBaseLocation = new Point(cx, cy);
+
+        //    // Kunci utamanya di sini!
+        //    // Offset mengartikan seberapa jauh jarak dari pojok ruler ke margin "0" kertas putih.
+        //    if (horizontalRuler != null) horizontalRuler.CanvasOffset = cx;
+        //    if (verticalRuler != null) verticalRuler.CanvasOffset = cy;
+
+        //    RefreshCustomScrollbars();
+
+        //    if (hScrollBarCanvas != null) hScrollBarCanvas.Value = 0;
+        //    if (vScrollBarCanvas != null) vScrollBarCanvas.Value = 0;
+
+        //    ApplyViewportScroll();
+        //    //UpdateRulerOrigin();
+        //}
         // ── Open ──────────────────────────────────────────────────────────────
         private void OpenLabel()
         {

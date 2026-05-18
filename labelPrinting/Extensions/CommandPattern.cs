@@ -308,4 +308,31 @@ namespace labelPrinting
             return angle;
         }
     }
+
+    // Reorder Elements Command
+    public class ReorderElementsCommand : ICommand
+    {
+        private readonly List<LabelElement> elements;
+        private readonly List<LabelElement> oldOrder;
+        private readonly List<LabelElement> newOrder;
+
+        public ReorderElementsCommand(List<LabelElement> elements, List<LabelElement> newOrder)
+        {
+            this.elements = elements;
+            this.oldOrder = new List<LabelElement>(elements);
+            this.newOrder = newOrder ?? new List<LabelElement>();
+        }
+
+        public void Execute()
+        {
+            elements.Clear();
+            elements.AddRange(newOrder);
+        }
+
+        public void Undo()
+        {
+            elements.Clear();
+            elements.AddRange(oldOrder);
+        }
+    }
 }

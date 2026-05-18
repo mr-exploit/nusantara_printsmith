@@ -34,7 +34,6 @@
             this.label3 = new System.Windows.Forms.Label();
             this.btnSaveRotate = new System.Windows.Forms.Button();
             this.btnCancelRotate = new System.Windows.Forms.Button();
-            this.btnExit = new System.Windows.Forms.Button();
             this.SuspendLayout();
             // 
             // cbDegree
@@ -97,26 +96,10 @@
             this.btnCancelRotate.UseVisualStyleBackColor = true;
             this.btnCancelRotate.Click += new System.EventHandler(this.btnCancelRotate_Click);
             // 
-            // btnExit
-            // 
-            this.btnExit.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.btnExit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExit.Font = new System.Drawing.Font("Tahoma", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnExit.ForeColor = System.Drawing.Color.White;
-            this.btnExit.Location = new System.Drawing.Point(163, 3);
-            this.btnExit.Margin = new System.Windows.Forms.Padding(1, 3, 1, 3);
-            this.btnExit.Name = "btnExit";
-            this.btnExit.Size = new System.Drawing.Size(29, 29);
-            this.btnExit.TabIndex = 31;
-            this.btnExit.Text = "X";
-            this.btnExit.UseVisualStyleBackColor = false;
-            this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
-            // 
             // Form_Rotate
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.Controls.Add(this.btnExit);
             this.Controls.Add(this.btnCancelRotate);
             this.Controls.Add(this.btnSaveRotate);
             this.Controls.Add(this.label3);
@@ -138,6 +121,5 @@
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Button btnSaveRotate;
         private System.Windows.Forms.Button btnCancelRotate;
-        public System.Windows.Forms.Button btnExit;
     }
 }

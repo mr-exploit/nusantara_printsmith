@@ -128,6 +128,7 @@ namespace labelPrinting
             /// about us 
             tsAbout.Click += (s, e) =>
             {
+              
                 using (var f = new aboutus())
                 {
                     f.ShowDialog(this);
@@ -211,30 +212,33 @@ namespace labelPrinting
 
         private void InitializeCanvasContextMenu()
         {
-            if (contextMenuStrip1 == null)
-                contextMenuStrip1 = new ContextMenuStrip();
+                if (contextMenuStrip1 == null)
+                    contextMenuStrip1 = new ContextMenuStrip();
 
-            contextMenuStrip1.Items.Clear();
+                contextMenuStrip1.Items.Clear();
 
-            contextMenuStrip1.Items.Add("Cut", null, (s, e) => CutSelectedElement());
-            contextMenuStrip1.Items.Add("Copy", null, (s, e) => CopySelectedElement());
-            contextMenuStrip1.Items.Add("Paste", null, (s, e) => PasteElement());
-            contextMenuStrip1.Items.Add("Delete", null, (s, e) => DeleteCurrentSelection());
-            contextMenuStrip1.Items.Add(new ToolStripSeparator());
-            contextMenuStrip1.Items.Add("Group", null, (s, e) => GroupSelectedElements());
-            contextMenuStrip1.Items.Add("Ungroup", null, (s, e) => UngroupSelectedElements());
-            contextMenuStrip1.Items.Add(new ToolStripSeparator());
+                contextMenuStrip1.Items.Add("Cut", null, (s, e) => CutSelectedElement());
+                contextMenuStrip1.Items.Add("Copy", null, (s, e) => CopySelectedElement());
+                contextMenuStrip1.Items.Add("Paste", null, (s, e) => PasteElement());
+                contextMenuStrip1.Items.Add("Delete", null, (s, e) => DeleteCurrentSelection());
+                contextMenuStrip1.Items.Add("Bring to Front", null, (s, e) => BringSelectionToFront());
+                contextMenuStrip1.Items.Add("Send to Back", null, (s, e) => SendSelectionToBack());
+                contextMenuStrip1.Items.Add(new ToolStripSeparator());
+                contextMenuStrip1.Items.Add("Group", null, (s, e) => GroupSelectedElements());
+                contextMenuStrip1.Items.Add("Ungroup", null, (s, e) => UngroupSelectedElements());
+                contextMenuStrip1.Items.Add(new ToolStripSeparator());
 
-            var arrangeMenu = new ToolStripMenuItem("Arrange");
-            arrangeMenu.DropDownItems.Add("Undo", null, (s, e) => Undo());
-            arrangeMenu.DropDownItems.Add("Redo", null, (s, e) => Redo());
-            arrangeMenu.DropDownItems.Add(new ToolStripSeparator());
-            arrangeMenu.DropDownItems.Add("Rotate...", null, (s, e) => ShowRotateDialog());
+                var arrangeMenu = new ToolStripMenuItem("Arrange");
+                arrangeMenu.DropDownItems.Add("Undo", null, (s, e) => Undo());
+                arrangeMenu.DropDownItems.Add("Redo", null, (s, e) => Redo());
+                arrangeMenu.DropDownItems.Add(new ToolStripSeparator());
+                arrangeMenu.DropDownItems.Add(new ToolStripSeparator());
+                arrangeMenu.DropDownItems.Add("Rotate...", null, (s, e) => ShowRotateDialog());
 
-            contextMenuStrip1.Items.Add(arrangeMenu);
+                contextMenuStrip1.Items.Add(arrangeMenu);
 
-            if (designCanvas != null)
-                designCanvas.ContextMenuStrip = contextMenuStrip1;
-        }
+                if (designCanvas != null)
+                    designCanvas.ContextMenuStrip = contextMenuStrip1;
         }
     }
+}

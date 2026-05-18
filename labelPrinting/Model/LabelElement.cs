@@ -64,6 +64,7 @@ namespace labelPrinting
         public float FontSize { get; set; } = 12;
         public bool FontBold { get; set; }
         public bool FontItalic { get; set; }
+        public Color TextColor { get; set; } = Color.Black;
 
         // DataSource binding
         public string BoundFieldName { get; set; } = "";
@@ -77,7 +78,7 @@ namespace labelPrinting
             if (FontItalic) style |= FontStyle.Italic;
 
             using (var font = new Font(FontName, FontSize, style))
-            using (var brush = new SolidBrush(Color.Black))
+            using (var brush = new SolidBrush(TextColor))
             {
                 var rect = new RectangleF(X, Y, Width, Height);
                 var renderText = string.IsNullOrEmpty(BoundValue) ? Text : BoundValue;
@@ -225,19 +226,21 @@ namespace labelPrinting
     {
         public int LineWidth { get; set; } = 2;
         public bool IsFilled { get; set; }
+        public Color LineColor { get; set; } = Color.Black;
+        public Color FillColor { get; set; } = Color.Black;
 
         public override void Draw(Graphics g)
         {
             if (IsFilled)
             {
-                using (var brush = new SolidBrush(Color.Black))
+                using (var brush = new SolidBrush(FillColor))
                 {
                     g.FillRectangle(brush, X, Y, Width, Height);
                 }
             }
             else
             {
-                using (var pen = new Pen(Color.Black, LineWidth))
+                using (var pen = new Pen(LineColor, LineWidth))
                 {
                     g.DrawRectangle(pen, X, Y, Width, Height);
                 }
@@ -250,6 +253,8 @@ namespace labelPrinting
         public int LineWidth { get; set; } = 2;
         public bool IsFilled { get; set; }
         public int CornerRadius { get; set; } = 10;
+        public Color LineColor { get; set; } = Color.Black;
+        public Color FillColor { get; set; } = Color.Black;
 
         public override void Draw(Graphics g)
         {
@@ -257,14 +262,14 @@ namespace labelPrinting
             {
                 if (IsFilled)
                 {
-                    using (var brush = new SolidBrush(Color.Black))
+                    using (var brush = new SolidBrush(FillColor))
                     {
                         g.FillPath(brush, path);
                     }
                 }
                 else
                 {
-                    using (var pen = new Pen(Color.Black, LineWidth))
+                    using (var pen = new Pen(LineColor, LineWidth))
                     {
                         g.DrawPath(pen, path);
                     }
@@ -289,26 +294,27 @@ namespace labelPrinting
             path.CloseFigure();
             return path;
         }
-
     }
     [Serializable]
     public class CircleElement : LabelElement
     {
         public int LineWidth { get; set; } = 2;
         public bool IsFilled { get; set; }
+        public Color LineColor { get; set; } = Color.Black;
+        public Color FillColor { get; set; } = Color.Black;
 
         public override void Draw(Graphics g)
         {
             if (IsFilled)
             {
-                using (var brush = new SolidBrush(Color.Black))
+                using (var brush = new SolidBrush(FillColor))
                 {
                     g.FillEllipse(brush, X, Y, Width, Height);
                 }
             }
             else
             {
-                using (var pen = new Pen(Color.Black, LineWidth))
+                using (var pen = new Pen(LineColor, LineWidth))
                 {
                     g.DrawEllipse(pen, X, Y, Width, Height);
                 }

@@ -20,8 +20,7 @@ namespace labelPrinting
     public partial class Form_Extended
     {
         // Tambahkan field di class Form_Extended (Canvas partial)
-        private const int WorkspacePadding = 120;
-
+        private const int WorkspacePadding = 50;
         // ── Ruler settings ────────────────────────────────────────────────────
         private void InitializeRulerSettings()
         {
@@ -192,17 +191,26 @@ namespace labelPrinting
             }
         }
 
+        //private void UpdateScrollWorkspace()
+        //{
+        //    if (scrollPanel == null || designCanvas == null) return;
+
+        //    // Virtual area lebih besar dari canvas + padding, supaya scrollbar tersedia
+        //    int virtualWidth = Math.Max(designCanvas.Right + WorkspacePadding, scrollPanel.ClientSize.Width + 1);
+        //    int virtualHeight = Math.Max(designCanvas.Bottom + WorkspacePadding, scrollPanel.ClientSize.Height + 1);
+
+        //    scrollPanel.AutoScrollMinSize = new Size(virtualWidth, virtualHeight);
+        //}
         private void UpdateScrollWorkspace()
         {
             if (scrollPanel == null || designCanvas == null) return;
 
-            // Virtual area lebih besar dari canvas + padding, supaya scrollbar tersedia
-            int virtualWidth = Math.Max(designCanvas.Right + WorkspacePadding, scrollPanel.ClientSize.Width + 1);
-            int virtualHeight = Math.Max(designCanvas.Bottom + WorkspacePadding, scrollPanel.ClientSize.Height + 1);
+            // Batasi lebar layout abu-abu
+            int virtualWidth = canvasBaseLocation.X + designCanvas.Width + WorkspacePadding;
+            int virtualHeight = canvasBaseLocation.Y + designCanvas.Height + WorkspacePadding;
 
             scrollPanel.AutoScrollMinSize = new Size(virtualWidth, virtualHeight);
         }
-
         private void SyncRulersToScroll()
         {
             if (horizontalRuler != null)
@@ -307,14 +315,17 @@ namespace labelPrinting
             int padX = scrollPanel.Padding.Left;
             int padY = scrollPanel.Padding.Top;
 
-            int sx = (hScrollBarCanvas != null) ? hScrollBarCanvas.Value : 0;
-            int sy = (vScrollBarCanvas != null) ? vScrollBarCanvas.Value : 0;
-
             if (horizontalRuler != null)
-                horizontalRuler.CanvasOffset = canvasBaseLocation.X + padY - sy;
+            {
+                horizontalRuler.CanvasOffset = canvasBaseLocation.X + padY;
+                horizontalRuler.CanvasLength = designCanvas.Width; // Batasi tick di sepanjang lebar kanvas
+            }
 
             if (verticalRuler != null)
+            {
                 verticalRuler.CanvasOffset = canvasBaseLocation.Y; 
+                verticalRuler.CanvasLength = designCanvas.Height; // Batasi tick di sepanjang tinggi kanvas
+            }
         }
 
         // GANTI method ini (jangan throw lagi)

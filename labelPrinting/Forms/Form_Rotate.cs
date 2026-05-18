@@ -40,7 +40,6 @@ namespace labelPrinting.Forms
             }
 
             RotateSaved?.Invoke(degree);
-            CloseHost(DialogResult.OK);
         }
 
         private void btnCancelRotate_Click(object sender, EventArgs e)
